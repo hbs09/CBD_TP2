@@ -9,6 +9,7 @@
 USE CBD_INF_<N_ALUNO>_2627;
 GO
 
+
 -- TODO
 
 DELETE FROM dim_tempo
