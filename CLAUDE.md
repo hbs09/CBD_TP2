@@ -10,34 +10,39 @@
 - **UC:** Complementos de Bases de Dados (EST · Universidade Politécnica de Castelo Branco) — docente Filipe Fidalgo
 - **Trabalho:** TP2 — Sistema de Suporte à Decisão (data warehouse em SQL Server) sobre contratos públicos portugueses celebrados em 2025
 - **Enunciado:** `enunciado/TP2_CBD_FREQ.pdf` · **Dicionário de dados:** `enunciado/Dicionario_Dados_Contratos.pdf` · **Teoria:** `CBD_cap_3.pdf` (SSD / DW)
-- **Entrega:** ZIP no Moodle até **20/dez às 23:59** · prazo interno do grupo: **18/dez** (a frequência é a 16/dez)
+- **Entrega:** ZIP no Moodle até **20/dez às 23:59** · prazo interno do grupo: **19/dez** (a frequência é a 16/dez)
 - **Ferramentas:** SQL Server + SSMS (servidor `bds0.est.ipcb.pt`) · Excel + PowerPivot · GitHub Desktop
 
 ## 2. Equipa e responsabilidades
 
-Cada pessoa tem **uma parte do "motor"** e **questões completas de ponta a ponta** (SQL + tabela dinâmica no PowerPivot + interpretação no relatório), para que todos passem pelo SQL, pelo Excel e pela escrita.
+Divisão revista a 15/dez: o Eduardo fica com as tarefas que **não dependem do DW** e começa já; o Henrique e o David ficam com tudo o que precisa do DW criado e carregado.
 
 | | Henrique (organizador) | David | Eduardo |
 |---|---|---|---|
-| **Motor** | Estrutura física (BD, filegroups, partição) · tabelas, PK, FK | Dimensão Tempo · carregamento das dimensões e dos factos | Validações · valores de referência calculados na fonte · modelo base do PowerPivot (importação e relações) |
-| **Questões** | Q1 | Q2 · Q4 | Q3 |
-| **Relatório** | Modelo multidimensional e justificação · estrutura física · junção final do PDF e do ZIP | Carregamento | Validação · comparação SQL vs PowerPivot |
-| **Esforço estimado** | ~10 h | ~9,5 h | ~9,5 h |
+| **Motor** | Estrutura física (BD, filegroups, partição) · tabelas, PK, FK | Carregamento das dimensões e dos factos · validações sobre o DW · modelo base do PowerPivot (importação e relações) | Exploração da fonte · valores de referência calculados na fonte · script da dimensão Tempo |
+| **Questões** (SQL + tabela dinâmica + interpretação) | Q1 · Q3 | Q2 · Q4 | — |
+| **Relatório** | Modelo multidimensional e justificação · estrutura física · comparação SQL vs PowerPivot · junção final do PDF e do ZIP | Carregamento · validação | — |
+| **Esforço estimado** | ~13 h | ~13 h | ~5 h |
 
 **Ficheiros (só o dono edita):**
 
 | Pessoa | Ficheiros |
 |---|---|
-| **Henrique** | `sql/00_estrutura_fisica.sql`, `sql/01_tabelas.sql`, `sql/04_q1.sql`, `relatorio/01_modelo.md`, `relatorio/02_estrutura_fisica.md`, `relatorio/q1.md`, `entrega/*` |
-| **David** | `sql/02_carregamento.sql`, `sql/04_q2.sql`, `sql/04_q4.sql`, `relatorio/03_carregamento.md`, `relatorio/q2.md`, `relatorio/q4.md` |
-| **Eduardo** | `sql/03_validacoes.sql`, `sql/04_q3.sql`, `relatorio/04_validacao.md`, `relatorio/q3.md` |
+| **Henrique** | `sql/00_estrutura_fisica.sql`, `sql/01_tabelas.sql`, `sql/04_q1.sql`, `sql/04_q3.sql`, `relatorio/01_modelo.md`, `relatorio/02_estrutura_fisica.md`, `relatorio/q1.md`, `relatorio/q3.md`, `relatorio/05_comparacao.md`, `entrega/*` |
+| **David** | `sql/02b_carregamento.sql`, `sql/03b_validacoes_dw.sql`, `sql/04_q2.sql`, `sql/04_q4.sql`, `relatorio/03_carregamento.md`, `relatorio/04_validacao.md`, `relatorio/q2.md`, `relatorio/q4.md` |
+| **Eduardo** | `sql/02a_dim_tempo.sql`, `sql/03a_referencia_fonte.sql`, `relatorio/00_exploracao_fonte.md` |
 | **Por turnos** | `excel/TP2_PowerPivot.xlsx` (ver regra 1 abaixo) |
 
+**Tarefas do Eduardo (não dependem de ninguém — começar já):**
+1. **Exploração da fonte:** colunas reais de todas as tabelas (`INFORMATION_SCHEMA`), onde está a data de fecho, confirmar 1 adjudicante e 1 tipo de contrato por contrato, contar adjudicantes com NUTS NULL ou `ND`. Resultado partilhado no grupo e registado em `relatorio/00_exploracao_fonte.md`.
+2. **Valores de referência na fonte** (`03a_referencia_fonte.sql`): contagem (51 046), soma do `preco_contratual` e respostas às Q1–Q4 calculadas diretamente na fonte. Servem para validar o DW e para comparar com o PowerPivot.
+3. **Dimensão Tempo** (`02a_dim_tempo.sql`): ciclo `WHILE` de 01/01/2025 a 31/12/2026 que insere na `dim_tempo` com as colunas da secção 6.1.
+
 **Regras de trabalho:**
-1. **O Excel edita-se por turnos.** O Git não junta dois `.xlsx` editados em paralelo. Ordem: Eduardo (modelo base) → Henrique (Q1) → David (Q2, Q4) → Eduardo (Q3). Quem pega no ficheiro avisa no grupo e faz commit + push ao largar.
-2. **Revisão cruzada:** Henrique revê o David, David revê o Eduardo, Eduardo revê o Henrique. Quem revê tem de conseguir explicar a parte do outro.
+1. **O Excel edita-se por turnos.** O Git não junta dois `.xlsx` editados em paralelo. Ordem: David (modelo base, Q2, Q4) → Henrique (Q1, Q3). Quem pega no ficheiro avisa no grupo e faz commit + push ao largar.
+2. **Revisão cruzada:** Henrique revê o David, David revê o Henrique, Eduardo revê o relatório final. Quem revê tem de conseguir explicar a parte do outro.
 3. **Relatório em partes:** cada um escreve as suas secções em `relatorio/` (Markdown); o Henrique junta tudo no PDF final.
-4. **Arranque em paralelo** (ninguém fica à espera): enquanto o Henrique cria a estrutura, o David escreve a dimensão Tempo (não depende de nada) e o Eduardo calcula **na fonte** a contagem, a soma do valor e as respostas de referência às 4 questões, para depois confirmar que o DW dá o mesmo.
+4. **Ordem das dependências:** `00` → `01` → `02a` → `02b` → `03b` → `04_q*`. O `03a` é independente e pode correr a qualquer momento.
 
 **Regra de ouro:** só alteras os ficheiros da pessoa com quem estás a trabalhar.
 Se for preciso mudar algo no ficheiro de outra pessoa (ex. uma coluna numa tabela), **não o edites** — escreve a alteração proposta e uma mensagem curta para a pessoa enviar ao dono do ficheiro.
@@ -135,6 +140,21 @@ Fonte: `CBD_cap_3` (SSD / DW e estrutura física em SQL Server) + SQL base das U
   WHERE TABLE_SCHEMA = 'TP2_Fonte'
   ORDER BY TABLE_NAME, ORDINAL_POSITION;
   ```
+
+### 6.1 Modelo acordado (colunas fixas — não mudar sem avisar o grupo)
+
+**`dim_tempo`** (criada no `01_tabelas.sql`, preenchida pelo `02a_dim_tempo.sql`):
+
+| Coluna | Tipo | Exemplo |
+|---|---|---|
+| `data` (PK) | `DATE` | 2025-03-14 |
+| `dia` | `INT` | 14 |
+| `mes` | `INT` | 3 |
+| `nome_mes` | `VARCHAR(10)` | março |
+| `semestre` | `INT` | 1 |
+| `ano` | `INT` | 2025 |
+
+As restantes tabelas do DW acrescentam-se aqui depois da exploração da fonte.
 
 ## 7. Convenções de código (T-SQL)
 
