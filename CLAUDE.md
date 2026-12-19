@@ -36,7 +36,7 @@ Divisão revista a 15/dez: o Eduardo fica com as tarefas que **não dependem do 
 **Tarefas do Eduardo (não dependem de ninguém — começar já):**
 1. **Exploração da fonte:** colunas reais de todas as tabelas (`INFORMATION_SCHEMA`), onde está a data de fecho, confirmar 1 adjudicante e 1 tipo de contrato por contrato, contar adjudicantes com NUTS NULL ou `ND`. Resultado partilhado no grupo e registado em `relatorio/00_exploracao_fonte.md`.
 2. **Valores de referência na fonte** (`03a_referencia_fonte.sql`): contagem (51 046), soma do `preco_contratual` e respostas às Q1–Q4 calculadas diretamente na fonte. Servem para validar o DW e para comparar com o PowerPivot.
-3. **Dimensão Tempo** (`02a_dim_tempo.sql`): ciclo `WHILE` de 01/01/2025 a 31/12/2026 que insere na `dim_tempo` com as colunas da secção 6.1.
+3. **Dimensão Tempo** (`02a_dim_tempo.sql`): ciclo `WHILE` de 01/01/2025 a 31/12/2026 que insere na `DIM_TEMPO` com as colunas da secção 6.1.
 
 **Regras de trabalho:**
 1. **O Excel edita-se por turnos.** O Git não junta dois `.xlsx` editados em paralelo. Ordem: David (modelo base, Q2, Q4) → Henrique (Q1, Q3). Quem pega no ficheiro avisa no grupo e faz commit + push ao largar.
@@ -60,9 +60,9 @@ Se for preciso mudar algo no ficheiro de outra pessoa (ex. uma coluna numa tabel
 7. **Validar:** unicidade por contrato · chaves estrangeiras · contagem = **51 046** contratos · **valor total igual** entre a fonte e o DW.
 8. Responder às 4 questões **em SQL e em PowerPivot**, comparar os resultados e **interpretar** cada resposta.
 9. A fonte (`CBD_tp2_2627.TP2_Fonte.<tabela>`) é **só de leitura** — preservar a fonte comum.
-10. BD própria com nome `CBD_INF_<N_ALUNO>_2627` (prefixo `IM` em Multimédia).
+10. BD do grupo: **`CBD_IM_20221057_2627`** (curso **IM** — Multimédia).
 
-**Entrega:** `TP2_NomeNumAluno1_NomeNumAluno2_NomeNumAluno3_INF.zip` com:
+**Entrega:** `TP2_NomeNumAluno1_NomeNumAluno2_NomeNumAluno3_IM.zip` com:
 - **PDF** — modelo multidimensional e justificação, descrição do carregamento e da validação, interpretação das 4 respostas;
 - **`.sql`** — criação da base, filegroups e tabelas, carregamento, validações e consultas;
 - **Excel** — modelo PowerPivot, tabelas dinâmicas das 4 questões, medidas/colunas calculadas.
@@ -77,12 +77,12 @@ ALTER DATABASE <bd> ADD FILE
   ( NAME = <nome_unico>, FILENAME = 'f:\fgf\<nome_unico>.ndf',
     SIZE = ..., MAXSIZE = ..., FILEGROWTH = ... ) TO FILEGROUP FG_F;
 
-CREATE TABLE dim_x ( id_x INT NOT NULL, ... ) ON FG_F;
-ALTER TABLE dim_x ADD CONSTRAINT dim_x_pk PRIMARY KEY NONCLUSTERED (id_x) ON FG_G;
+CREATE TABLE DIM_X ( id_x_SK INT NOT NULL, id_x_origem DECIMAL(38,0) NOT NULL, ... ) ON FG_F;
+ALTER TABLE DIM_X ADD CONSTRAINT DIM_X_PK PRIMARY KEY NONCLUSTERED (id_x_SK) ON FG_G;
 
 CREATE PARTITION FUNCTION pf_... (DATE) AS RANGE LEFT FOR VALUES ('2025-06-30');
 CREATE PARTITION SCHEME  ps_... AS PARTITION pf_... TO (FG_H, FG_I);
-CREATE TABLE fact_contrato ( ... ) ON ps_...(data_celebracao);
+CREATE TABLE FACT_CONTRATO ( ... ) ON ps_...(data_celebracao);
 ```
 
 - A dimensão Tempo é gerada **de forma sintética** (ciclo em T-SQL), não a partir da fonte.
@@ -95,8 +95,8 @@ Fonte: `CBD_cap_3` (SSD / DW e estrutura física em SQL Server) + SQL base das U
 | Parte | Permitido |
 |---|---|
 | Estrutura física | `CREATE DATABASE` · `ALTER DATABASE ... ADD FILEGROUP` · `ALTER DATABASE ... ADD FILE (...) TO FILEGROUP` · `CREATE TABLE ... ON FG_x` · `ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY NONCLUSTERED (...) ON FG_G` · `FOREIGN KEY ... REFERENCES` · `CREATE PARTITION FUNCTION ... AS RANGE LEFT FOR VALUES (...)` · `CREATE PARTITION SCHEME ... TO (FG_H, FG_I)` · `CREATE TABLE ... ON esquema(coluna)` |
-| Modelo | Estrela: 1 tabela de factos + 3 a 4 dimensões desnormalizadas · chaves de origem preservadas · chave de tempo do tipo `DATE` (como nos slides) |
-| Carregamento | `INSERT INTO ... SELECT ... FROM CBD_tp2_2627.TP2_Fonte.<tabela>` com `JOIN` · `DECLARE` / `SET` / `WHILE` para gerar a dimensão Tempo · `DATEPART`, `MONTH`, `YEAR`, `DATEADD`, `DATEDIFF`, `CASE` |
+| Modelo | Estrela: 1 tabela de factos + 4 dimensões desnormalizadas · dimensões com **SK (`INT`, PK) + id de origem** (como o professor mostrou na aula com a `DIM_TIPO_CONTRATO`) · chave de tempo do tipo `DATE` (como nos slides) · modelo exato na secção 6.1 |
+| Carregamento | **Cursor** (`DECLARE ... CURSOR FOR SELECT ...`, `OPEN`, `FETCH NEXT ... INTO`, `WHILE @@FETCH_STATUS = 0`, `CLOSE`, `DEALLOCATE`) com contador `@i` para gerar a SK — **o método mostrado pelo professor na aula** · `INSERT INTO ... SELECT ... FROM CBD_tp2_2627.TP2_Fonte.<tabela>` com `JOIN` · `DECLARE` / `SET` / `WHILE` para gerar a dimensão Tempo · `DATEPART`, `MONTH`, `YEAR`, `DATEADD`, `DATEDIFF`, `CASE` |
 | Validações | `COUNT(*)`, `COUNT(DISTINCT ...)`, `SUM`, `GROUP BY ... HAVING COUNT(*) > 1`, `LEFT JOIN ... WHERE ... IS NULL` (órfãos), contagem por partição com `WHERE` sobre as datas de celebração |
 | Consultas | `SELECT` com `JOIN` às dimensões · `WHERE` · `GROUP BY` · `ORDER BY` · `TOP (10)` · `SUM`, `AVG`, `COUNT` · `CASE` · `LIKE '%Lisboa%'` · `CAST(... AS DECIMAL(...))` para médias com casas decimais |
 | PowerPivot | Importar as tabelas do DW · relações da estrela (factos → dimensões) · medidas simples: `SUM`, `AVERAGE`, `COUNTROWS`, `DISTINCTCOUNT` · colunas calculadas simples · tabelas dinâmicas com filtros e ordenação |
@@ -108,7 +108,7 @@ Fonte: `CBD_cap_3` (SSD / DW e estrutura física em SQL Server) + SQL base das U
 - **PK `CLUSTERED`** (o default do SQL Server): punha os dados e o índice no mesmo filegroup e contraria o ponto 6 do enunciado. Escrever sempre `NONCLUSTERED ... ON FG_G`.
 - **Modelo em floco de neve** (dimensões normalizadas, por ex. NUTS e País em tabelas próprias): os slides defendem a estrela. País e NUTS entram como colunas da dimensão do adjudicante.
 - **Medidas que não somam guardadas na tabela de factos** (médias, contagens agregadas): são **indicadores calculados** nas consultas / no PowerPivot.
-- **Índices columnstore, compressão, vistas materializadas / indexadas, `MERGE`, SQL dinâmico, cursores, triggers e procedimentos no DW**: não fazem parte da matéria de DW e não são precisos.
+- **Índices columnstore, compressão, vistas materializadas / indexadas, `MERGE`, SQL dinâmico, triggers e procedimentos no DW** (os **cursores são permitidos**: foram dados na aula): não fazem parte da matéria de DW e não são precisos.
 - **Funções de janela** (`RANK() OVER`, `ROW_NUMBER() OVER`) e **CTE** (`WITH ...`): não foram dadas; `TOP (10) ... ORDER BY` chega para a Q2.
 - **`$PARTITION` / vistas de sistema (`sys.partitions`)** para contar por partição: não estão nos slides. Contar com `WHERE` sobre as datas. Se o grupo quiser usar `sys.partitions` como prova extra, fica **além** da contagem simples e explicado em comentário.
 - **DAX avançado** (`CALCULATE` com filtros complexos, inteligência temporal): resolver com relações + medidas simples + filtros da tabela dinâmica.
@@ -132,7 +132,7 @@ Fonte: `CBD_cap_3` (SSD / DW e estrutura física em SQL Server) + SQL base das U
 - O valor contratado é `Contrato.preco_contratual`. A soma de `Contrato_CPV.valor` **não** coincide com ele.
 - `Entidade.codigo_pais` e `codigo_nuts` aceitam NULL. Na Q3, excluir NUTS NULL, código `ND` e designação com «Lisboa» em qualquer posição.
 - Q2: agrupar por `id_entidade`, **não** pela designação (há entidades com o mesmo nome).
-- **Data de fecho:** não aparece no dicionário de dados. Confirmar no servidor onde está antes de escrever código.
+- **Data de fecho:** não aparece no dicionário de dados, mas existe: `Contrato.data_fecho_contrato` (DATE). Os ids da fonte são `DECIMAL(38,0)`.
 - **Nunca inventar colunas.** Em caso de dúvida, pedir ao aluno para correr:
   ```sql
   SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
@@ -141,9 +141,26 @@ Fonte: `CBD_cap_3` (SSD / DW e estrutura física em SQL Server) + SQL base das U
   ORDER BY TABLE_NAME, ORDINAL_POSITION;
   ```
 
-### 6.1 Modelo acordado (colunas fixas — não mudar sem avisar o grupo)
+### 6.1 Modelo acordado (fechado a 19/dez — não mudar sem avisar o grupo)
 
-**`dim_tempo`** (criada no `01_tabelas.sql`, preenchida pelo `02a_dim_tempo.sql`):
+Diagrama: canvas "Modelo em estrela TP2" (Henrique). Grão: **1 linha de factos = 1 contrato**.
+Dimensões com **SK** (chave substituta, `INT`, gerada no DW pelo contador do cursor) como PK + **id de origem** (o id da fonte, `DECIMAL(38,0)`) para a correspondência na carga dos factos. Tipos iguais aos da fonte.
+
+**`FACT_CONTRATO`** — partida por `data_celebracao` (`RANGE LEFT FOR VALUES ('2025-06-30')` → FG_H / FG_I)
+
+| Coluna | Tipo | Papel / origem |
+|---|---|---|
+| `id_contrato_origem` | DECIMAL(38,0) NOT NULL | PK · `Contrato.id_contrato` |
+| `data_celebracao` | DATE NOT NULL | FK → `DIM_TEMPO.data` · coluna de partição · `Contrato.data_celebracao` |
+| `data_fecho` | DATE NOT NULL | FK → `DIM_TEMPO.data` · `Contrato.data_fecho_contrato` (**não está no dicionário, mas existe na fonte**) |
+| `id_entidade_SK` | INT NOT NULL | FK → `DIM_ENTIDADE_ADJUDICANTE` (via `Contrato_Entidade` com `papel = 'ADJUDICANTE'`) |
+| `id_tipo_procedimento_SK` | INT NOT NULL | FK → `DIM_TIPO_PROCEDIMENTO` (via `Procedimento.id_tipo_procedimento`) |
+| `id_tipo_contrato_SK` | INT NOT NULL | FK → `DIM_TIPO_CONTRATO` (via `Contrato_Tipo_Contrato`) |
+| `preco_contratual` | DECIMAL(38,2) | medida |
+| `prazo_execucao` | DECIMAL(38,0) | medida (manter DECIMAL: `AVG` de `INT` arredonda para inteiro) |
+| `intervalo_dias` | INT | medida = `DATEDIFF(DAY, data_celebracao, data_fecho)`, calculada na carga (na média usar `CAST(... AS DECIMAL(10,2))`) |
+
+**`DIM_TEMPO`** (criada no `01_tabelas.sql`, preenchida pelo `02a_dim_tempo.sql`; sem SK, a data é a chave)
 
 | Coluna | Tipo | Exemplo |
 |---|---|---|
@@ -154,7 +171,26 @@ Fonte: `CBD_cap_3` (SSD / DW e estrutura física em SQL Server) + SQL base das U
 | `semestre` | `INT` | 1 |
 | `ano` | `INT` | 2025 |
 
-As restantes tabelas do DW acrescentam-se aqui depois da exploração da fonte.
+**`DIM_ENTIDADE_ADJUDICANTE`** (desnormalizada: país e NUTS vêm para dentro)
+
+| Coluna | Tipo | Origem |
+|---|---|---|
+| `id_entidade_SK` (PK) | INT NOT NULL | contador do cursor |
+| `id_entidade_origem` | DECIMAL(38,0) NOT NULL | `Entidade.id_entidade` |
+| `identificador_fiscal` | VARCHAR(100) | `Entidade.identificador_fiscal` |
+| `designacao` | VARCHAR(1024) NOT NULL | `Entidade.designacao` |
+| `codigo_pais` | VARCHAR(3) | `Entidade.codigo_pais` |
+| `pais` | VARCHAR(150) | `Pais.designacao` (LEFT JOIN: aceita NULL) |
+| `codigo_nuts` | VARCHAR(10) | `Entidade.codigo_nuts` |
+| `nuts` | VARCHAR(250) | `NUTS.designacao` (LEFT JOIN: aceita NULL) |
+
+Só entram entidades que aparecem como `ADJUDICANTE` em `Contrato_Entidade`.
+
+**`DIM_TIPO_PROCEDIMENTO`**: `id_tipo_procedimento_SK` INT (PK) · `id_tipo_procedimento_origem` DECIMAL(38,0) · `designacao` VARCHAR(128)
+
+**`DIM_TIPO_CONTRATO`**: `id_tipo_contrato_SK` INT (PK) · `id_tipo_contrato_origem` DECIMAL(38,0) · `designacao` VARCHAR(128)
+
+**Ficou de fora** (justificação no relatório): locais de execução, CPV e adjudicatários (um contrato pode ter vários → partia o grão; nenhuma questão os usa); atributos do `Procedimento` além do tipo.
 
 ## 7. Convenções de código (T-SQL)
 
@@ -166,11 +202,11 @@ As restantes tabelas do DW acrescentam-se aqui depois da exploração da fonte.
 -- Descrição: <uma ou duas linhas>
 -- Depende de: <ficheiros/objetos anteriores>
 -- =============================================================
-USE CBD_INF_<N_ALUNO>_2627;
+USE CBD_IM_20221057_2627;
 GO
 ```
 
-- Palavras-chave em maiúsculas; tabelas do DW com prefixo `dim_` / `fact_`.
+- Palavras-chave em maiúsculas; tabelas do DW em maiúsculas com prefixo `DIM_` / `FACT_` (como na aula).
 - Separar lotes com `GO`.
 - Scripts repetíveis: `DROP ... IF EXISTS` antes de cada `CREATE` (ordem inversa das dependências: factos → esquema → função → dimensões).
 - Comentar as decisões não óbvias (filtros, tratamento de NULL, escolha do limite da partição).
@@ -182,7 +218,7 @@ GO
 - Commits pequenos, formato `[parte] tipo: descrição curta no presente`
   (tipos: `feat`, `fix`, `test`, `refactor`, `docs`). Exemplos:
   - `[fisica] feat: cria filegroups e esquema de particao`
-  - `[carga] feat: gera dim_tempo 2025-2026`
+  - `[carga] feat: gera DIM_TEMPO 2025-2026`
   - `[validacao] test: compara soma do valor fonte vs DW`
   - `[q3] fix: exclui NUTS ND e NULL`
 - Nunca fazer commit de passwords nem de ficheiros de ligação.
