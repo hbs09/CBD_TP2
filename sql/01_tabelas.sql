@@ -1,11 +1,159 @@
--- =============================================================
--- TP2 CBD · 01 — Tabelas do DW
--- Autor: Henrique
--- Descrição: Dimensões em FG_F, PK NONCLUSTERED em FG_G, tabela de factos
---            no esquema de partição (FG_H / FG_I) e chaves estrangeiras.
--- Depende de: 00_estrutura_fisica.sql
--- =============================================================
-USE CBD_INF_<N_ALUNO>_2627;
+-- -------------------------------------------------------------
+-- 0. APAGAR TABELAS
+-- -------------------------------------------------------------
+
+DROP TABLE IF EXISTS FACT_CONTRATO;
+DROP TABLE IF EXISTS DIM_TEMPO;
+DROP TABLE IF EXISTS DIM_ENTIDADE_ADJUDICANTE;
+DROP TABLE IF EXISTS DIM_TIPO_PROCEDIMENTO;
+DROP TABLE IF EXISTS DIM_TIPO_CONTRATO;
 GO
 
--- TODO
+-- -------------------------------------------------------------
+-- 1. DIMENSÕES
+-- -------------------------------------------------------------
+
+-- DIM_TEMPO
+CREATE TABLE DIM_TEMPO (
+    ID_TEMPO                   INT NOT NULL,
+    DATA                       DATE NOT NULL,
+    ANO                        SMALLINT NOT NULL,
+    MES                        TINYINT NOT NULL,
+    DIA                        TINYINT NOT NULL,
+    DIA_SEMANA                 TINYINT NOT NULL,
+    DIA_ANO                    SMALLINT NOT NULL,
+    ANO_BISSEXTO               CHAR(1) NOT NULL,
+    DIA_UTIL                   CHAR(1) NOT NULL,
+    FIM_SEMANA                 CHAR(1) NOT NULL,
+    FERIADO                    CHAR(1) NOT NULL,
+    PRE_FERIADO                CHAR(1) NOT NULL,
+    POS_FERIADO                CHAR(1) NOT NULL,
+    NOME_FERIADO               NVARCHAR(250) NULL,
+    NOME_DIA_SEMANA            NVARCHAR(15) NOT NULL,
+    NOME_DIA_SEMANA_ABREV      NCHAR(3) NOT NULL,
+    NOME_MES                   NVARCHAR(15) NOT NULL,
+    NOME_MES_ABREV             NCHAR(3) NOT NULL,
+    QUINZENA                   TINYINT NOT NULL,
+    BIMESTRE                   TINYINT NOT NULL,
+    TRIMESTRE                  TINYINT NOT NULL,
+    SEMESTRE                   TINYINT NOT NULL,
+    NR_SEMANA_MES              TINYINT NOT NULL,
+    NR_SEMANA_ANO              TINYINT NOT NULL,
+    ESTACAO_ANO                NVARCHAR(15) NOT NULL,
+    DATA_POR_EXTENSO           NVARCHAR(80) NOT NULL,
+    EVENTO                     NVARCHAR(100) NULL,
+    ANO_SEMANA_ISO             SMALLINT NOT NULL,
+    ANO_MES                    INT NOT NULL,
+    ANO_TRIMESTRE              INT NOT NULL,
+    ANO_SEMESTRE               INT NOT NULL,
+
+    CONSTRAINT CK_DIM_TEMPO_MES CHECK (MES BETWEEN 1 AND 12),
+    CONSTRAINT CK_DIM_TEMPO_DIA CHECK (DIA BETWEEN 1 AND 31),
+    CONSTRAINT CK_DIM_TEMPO_DIA_SEMANA CHECK (DIA_SEMANA BETWEEN 1 AND 7),
+    CONSTRAINT CK_DIM_TEMPO_DIA_ANO CHECK (DIA_ANO BETWEEN 1 AND 366),
+    CONSTRAINT CK_DIM_TEMPO_QUINZENA CHECK (QUINZENA IN (1, 2)),
+    CONSTRAINT CK_DIM_TEMPO_BIMESTRE CHECK (BIMESTRE BETWEEN 1 AND 6),
+    CONSTRAINT CK_DIM_TEMPO_TRIMESTRE CHECK (TRIMESTRE BETWEEN 1 AND 4),
+    CONSTRAINT CK_DIM_TEMPO_SEMESTRE CHECK (SEMESTRE IN (1, 2)),
+    CONSTRAINT CK_DIM_TEMPO_SEMANA_MES CHECK (NR_SEMANA_MES BETWEEN 1 AND 6),
+    CONSTRAINT CK_DIM_TEMPO_SEMANA_ANO CHECK (NR_SEMANA_ANO BETWEEN 1 AND 53),
+    CONSTRAINT CK_DIM_TEMPO_INDICADORES CHECK (
+        ANO_BISSEXTO IN ('S','N') AND DIA_UTIL IN ('S','N')
+        AND FIM_SEMANA IN ('S','N') AND FERIADO IN ('S','N')
+        AND PRE_FERIADO IN ('S','N') AND POS_FERIADO IN ('S','N')
+    )
+) ON FG_F;
+
+ALTER TABLE DIM_TEMPO
+ADD CONSTRAINT DIM_TEMPO_PK PRIMARY KEY NONCLUSTERED (ID_TEMPO) ON FG_G;
+
+ALTER TABLE DIM_TEMPO
+ADD CONSTRAINT DIM_TEMPO_UK UNIQUE NONCLUSTERED (DATA) ON FG_G;
+GO
+
+-- DIM_ENTIDADE_ADJUDICANTE
+CREATE TABLE DIM_ENTIDADE_ADJUDICANTE (
+    id_entidade_SK        INT            NOT NULL,
+    id_entidade_origem    DECIMAL(38,0)  NOT NULL,
+    identificador_fiscal  VARCHAR(100)   NULL,
+    designacao            VARCHAR(1024)  NOT NULL,
+    codigo_pais           VARCHAR(3)     NULL,
+    pais                  VARCHAR(150)   NULL,
+    codigo_nuts           VARCHAR(10)    NULL,
+    nuts                  VARCHAR(250)   NULL
+) ON FG_F;
+
+ALTER TABLE DIM_ENTIDADE_ADJUDICANTE
+ADD CONSTRAINT DIM_ENTIDADE_ADJUDICANTE_PK PRIMARY KEY NONCLUSTERED (id_entidade_SK) ON FG_G;
+
+ALTER TABLE DIM_ENTIDADE_ADJUDICANTE
+ADD CONSTRAINT DIM_ENTIDADE_ADJUDICANTE_UK UNIQUE NONCLUSTERED (id_entidade_origem) ON FG_G;
+GO
+
+-- DIM_TIPO_PROCEDIMENTO
+CREATE TABLE DIM_TIPO_PROCEDIMENTO (
+    id_tipo_procedimento_SK      INT            NOT NULL,
+    id_tipo_procedimento_origem  DECIMAL(38,0)  NOT NULL,
+    designacao                   VARCHAR(128)   NULL
+) ON FG_F;
+
+ALTER TABLE DIM_TIPO_PROCEDIMENTO
+ADD CONSTRAINT DIM_TIPO_PROCEDIMENTO_PK PRIMARY KEY NONCLUSTERED (id_tipo_procedimento_SK) ON FG_G;
+
+ALTER TABLE DIM_TIPO_PROCEDIMENTO
+ADD CONSTRAINT DIM_TIPO_PROCEDIMENTO_UK UNIQUE NONCLUSTERED (id_tipo_procedimento_origem) ON FG_G;
+GO
+
+-- DIM_TIPO_CONTRATO
+CREATE TABLE DIM_TIPO_CONTRATO (
+    id_tipo_contrato_SK      INT            NOT NULL,
+    id_tipo_contrato_origem  DECIMAL(38,0)  NOT NULL,
+    designacao               VARCHAR(128)   NULL
+) ON FG_F;
+
+ALTER TABLE DIM_TIPO_CONTRATO
+ADD CONSTRAINT DIM_TIPO_CONTRATO_PK PRIMARY KEY NONCLUSTERED (id_tipo_contrato_SK) ON FG_G;
+
+ALTER TABLE DIM_TIPO_CONTRATO
+ADD CONSTRAINT DIM_TIPO_CONTRATO_UK UNIQUE NONCLUSTERED (id_tipo_contrato_origem) ON FG_G;
+GO
+
+-- -------------------------------------------------------------
+-- 2. TABELA DE FACTOS
+-- -------------------------------------------------------------
+
+CREATE TABLE FACT_CONTRATO (
+    id_contrato_origem       DECIMAL(38,0)  NOT NULL,  
+    ID_TEMPO_CELEBRACAO      INT            NOT NULL,  -- FK DIM_TEMPO 
+    ID_TEMPO_FECHO           INT            NOT NULL,  -- FK DIM_TEMPO 
+    id_entidade_SK           INT            NOT NULL,  -- FK DIM_ENTIDADE_ADJUDICANTE
+    id_tipo_procedimento_SK  INT            NOT NULL,  -- FK DIM_TIPO_PROCEDIMENTO
+    id_tipo_contrato_SK      INT            NOT NULL,  -- FK DIM_TIPO_CONTRATO
+    preco_contratual         DECIMAL(38,2)  NULL,      -- medida
+    prazo_execucao           DECIMAL(38,0)  NULL,      -- medida 
+    intervalo_dias           INT            NOT NULL   -- medida
+) ON PS_SEMESTRE_CELEBRACAO (ID_TEMPO_CELEBRACAO);
+
+ALTER TABLE FACT_CONTRATO
+ADD CONSTRAINT FACT_CONTRATO_PK PRIMARY KEY NONCLUSTERED (id_contrato_origem) ON FG_G;
+GO
+
+-- -------------------------------------------------------------
+-- 3. FK
+-- -------------------------------------------------------------
+
+ALTER TABLE FACT_CONTRATO ADD CONSTRAINT FK_FACT_TEMPO_CELEBRACAO
+    FOREIGN KEY (ID_TEMPO_CELEBRACAO) REFERENCES DIM_TEMPO (ID_TEMPO);
+
+ALTER TABLE FACT_CONTRATO ADD CONSTRAINT FK_FACT_TEMPO_FECHO
+    FOREIGN KEY (ID_TEMPO_FECHO) REFERENCES DIM_TEMPO (ID_TEMPO);
+
+ALTER TABLE FACT_CONTRATO ADD CONSTRAINT FK_FACT_ENTIDADE
+    FOREIGN KEY (id_entidade_SK) REFERENCES DIM_ENTIDADE_ADJUDICANTE (id_entidade_SK);
+
+ALTER TABLE FACT_CONTRATO ADD CONSTRAINT FK_FACT_TIPO_PROCEDIMENTO
+    FOREIGN KEY (id_tipo_procedimento_SK) REFERENCES DIM_TIPO_PROCEDIMENTO (id_tipo_procedimento_SK);
+
+ALTER TABLE FACT_CONTRATO ADD CONSTRAINT FK_FACT_TIPO_CONTRATO
+    FOREIGN KEY (id_tipo_contrato_SK) REFERENCES DIM_TIPO_CONTRATO (id_tipo_contrato_SK);
+GO
