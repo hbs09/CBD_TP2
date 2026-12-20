@@ -46,6 +46,16 @@ GO
 USE CBD_IM_20221057_2627;
 GO
 
+-- Coluna de partição: ID_TEMPO_CELEBRACAO (FK para DIM_TEMPO)
+--   - o enunciado pede uma partição por semestre de CELEBRAÇÃO de 2025;
+--   - a Q1 agrupa precisamente por semestre de celebração;
+--   - todos os contratos foram celebrados em 2025.
+-- Limite: 181 com RANGE LEFT (o valor-limite fica na partição da esquerda)
+--   - a DIM_TEMPO é carregada ao dia a partir de 01/01/2025 = ID 1,
+--     logo 30/06/2025 = ID 181 (confirmado: ID 181 = 2025-06-30, ID 182 = 2025-07-01);
+--   - partição 1: ID_TEMPO_CELEBRACAO <= 181 (01/01 a 30/06/2025) -> FG_H
+--   - partição 2: ID_TEMPO_CELEBRACAO >  181 (01/07/2025 em diante) -> FG_I
+
 CREATE PARTITION FUNCTION PF_SEMESTRE_CELEBRACAO (INT)
 AS RANGE LEFT FOR VALUES (181);   -- partição 1: <= 181 (até 30/06/2025) · partição 2: > 181
 GO
