@@ -1,9 +1,9 @@
 # TP2 · Complementos de Bases de Dados
 
 Data warehouse em SQL Server sobre contratos públicos portugueses celebrados em 2025 (51 046 contratos).
-Entrega: **20/dez às 23:59** · prazo interno: **19/dez**.
+Entrega: **23/dez às 23:59** (adiada) · ZIP pronto até 23/dez às 20:00.
 
-**Grupo (INF):** Henrique · David · Eduardo — divisão e regras em `CLAUDE.md`, secção 2.
+**Grupo (IM):** Henrique · David · Eduardo — divisão e regras em `CLAUDE.md`, secção 2.
 
 ## Estrutura
 
@@ -30,13 +30,8 @@ entrega/        ZIP final                                                       
 `00` → `01` → `02a` → `02b` → `03b` → `04_q1` … `04_q4`. O `03a` é independente (só lê a fonte).
 Na entrega, juntam-se todos num único `.sql`.
 
-## Plano
+## Estado (20/dez, 20:52)
 
-| Dia | Henrique | David | Eduardo |
-|---|---|---|---|
-| **15/dez** | `00` + `01` (com as colunas confirmadas pelo Eduardo) | — | Exploração da fonte → `03a` referência → `02a` dim_tempo |
-| **16/dez** | **Frequência** | **Frequência** | **Frequência** |
-| **17/dez** | Relatório do modelo e da estrutura física | `02b` carregamento · `03b` validações · modelo base no Excel | Termina o que faltar das suas 3 tarefas |
-| **18/dez** | Q1 + Q3 (SQL, tabelas dinâmicas, interpretação) | Q2 + Q4 (SQL, tabelas dinâmicas, interpretação) · relatório do carregamento e da validação | — |
-| **19/dez** | Comparação SQL vs PowerPivot · junção do relatório · revisão do David | Revisão do Henrique | Revisão do relatório final |
-| **20/dez** | ZIP e entrega (até às 23:59) | — | — |
+Feito: estrutura física, tabelas, `DIM_TEMPO`, carga (51 046 contratos, valor total igual à fonte: 1 878 626 549,25 €), partições (29 049 / 21 997), Q1 e Q3.
+Falta: Excel (Henrique) · `03b`, Q2, Q4 (David) · `03a` (Eduardo) · relatório (todos) · ZIP (Henrique).
+Tabela de tarefas e plano dia a dia até 23/dez: `CLAUDE.md`, secção 2.
