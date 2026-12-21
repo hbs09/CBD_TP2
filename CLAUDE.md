@@ -1,6 +1,6 @@
 # CLAUDE.md — TP2 CBD (Data Warehouse · Contratos públicos 2025)
 
-> **No início de cada sessão:** lê este ficheiro. Se não souberes com quem estás a trabalhar (Henrique, David ou Eduardo), pergunta.
+> **No início de cada sessão:** lê este ficheiro. Se não souberes com quem estás a trabalhar (Henrique ou David — o Eduardo não está disponível até à entrega), pergunta.
 > Responder sempre em **português de Portugal**; comentários no código também em português.
 
 ---
@@ -10,55 +10,50 @@
 - **UC:** Complementos de Bases de Dados (EST · Universidade Politécnica de Castelo Branco) — docente Filipe Fidalgo
 - **Trabalho:** TP2 — Sistema de Suporte à Decisão (data warehouse em SQL Server) sobre contratos públicos portugueses celebrados em 2025
 - **Enunciado:** `enunciado/TP2_CBD_FREQ.pdf` · **Dicionário de dados:** `enunciado/Dicionario_Dados_Contratos.pdf` · **Teoria:** `CBD_cap_3.pdf` (SSD / DW)
-- **Entrega:** ZIP no Moodle até **20/dez às 23:59** · entrega **23/dez às 23:59** (adiada) · ZIP pronto até **23/dez às 20:00**
+- **Entrega:** ZIP no Moodle até **23/dez às 23:59** (adiada de 20/dez) · ZIP pronto até **23/dez às 20:00**
 - **Ferramentas:** SQL Server + SSMS (servidor `bds0.est.ipcb.pt`) · Excel + PowerPivot · GitHub Desktop
 
 ## 2. Equipa e responsabilidades
 
-Divisão revista a 20/dez. **A entrega passou para 23/dez às 23:59.** O Henrique fez o "motor" todo (estrutura, carga e validação base) e fica com o **Excel**.
+Divisão revista a 20/dez, 21:40. **A entrega é a 23/dez às 23:59.** O **Eduardo não está disponível** até à entrega: as tarefas dele passaram para o Henrique e o David. O `03a` (referência na fonte) foi **retirado**: a comparação fonte vs DW (contagem e soma) fica no `03b`, que é o que o enunciado pede.
 
-**Estado a 20/dez, 20:52**
+**Estado a 20/dez, 21:40**
 
 | Tarefa | Ficheiro | Quem | Estado |
 |---|---|---|---|
-| Estrutura física: BD, filegroups, partição (limite 181 confirmado) | `sql/00_estrutura_fisica.sql` | Henrique | ✅ feito |
-| Tabelas do DW: dimensões, factos, PK, UK, FK | `sql/01_tabelas.sql` | Henrique | ✅ feito |
-| `DIM_TEMPO` (script do professor, 730 dias) | `sql/02a_dim_tempo.sql` | Henrique | ✅ feito |
-| Carga das dimensões (cursores) e dos factos — 51 046 e soma iguais à fonte | `sql/02b_carregamento.sql` | Henrique | ✅ feito |
-| Q1 — SQL e interpretação | `sql/04_q1.sql` | Henrique | ✅ feito |
-| Q3 — SQL e interpretação | `sql/04_q3.sql` | Henrique | ✅ feito |
-| **Excel**: modelo PowerPivot (5 tabelas + relações), medidas e as **4** tabelas dinâmicas | `excel/TP2_PowerPivot.xlsx` | **Henrique** | ⏳ |
-| Validações escritas: unicidade, FK órfãs, 51 046, soma fonte = DW, contratos por partição (29 049 / 21 997) | `sql/03b_validacoes_dw.sql` | David | ⏳ |
-| Q2 — SQL e interpretação | `sql/04_q2.sql` | David | ⏳ |
-| Q4 — SQL e interpretação (média com `CAST(intervalo_dias AS DECIMAL)`) | `sql/04_q4.sql` | David | ⏳ |
-| Valores de referência na fonte (corrigir Q1; fazer Q2–Q4) | `sql/03a_referencia_fonte.sql` | Eduardo | ⏳ |
-| Relatório: modelo e justificação · estrutura física e partição · comparação SQL vs PowerPivot · junção final do PDF, do `.sql` único e do ZIP | `relatorio/`, `entrega/` | Henrique | ⏳ |
-| Imagens do relatório: diagramas (feitos, em `relatorio/imagens/01–03`) · **capturas do SSMS por tirar**: filegroups, partição (181, FG_H/FG_I), contratos por partição (29 049 / 21 997), fonte vs DW (51 046 e soma), contagens das dimensões (8/18/2004), resultados Q1 e Q3 → `relatorio/imagens/04…` | `relatorio/imagens/` | Henrique | ⏳ |
-| Relatório: carregamento · validação · interpretação da Q2 e da Q4 | `relatorio/` | David | ⏳ |
-| Relatório: exploração da fonte · revisão final de todo o relatório | `relatorio/` | Eduardo | ⏳ |
-
-**Plano até à entrega**
-
-| Dia | Henrique | David | Eduardo |
-|---|---|---|---|
-| **20** | Commit + push do que está feito | Pull + ler o `CLAUDE.md` atualizado | Pull |
-| **21** | Excel: modelo PowerPivot + tabelas dinâmicas Q1 e Q3 | `03b` (validações) + Q2 e Q4 em SQL | `03a` (referência na fonte, Q1–Q4) |
-| **22** | Tabelas dinâmicas Q2 e Q4 · relatório: modelo, estrutura física, Q1, Q3 | Relatório: carregamento, validação, Q2, Q4 | Relatório: exploração da fonte · comparar `03a` com o DW |
-| **23** | Comparação SQL vs PowerPivot · PDF · `.sql` único · **ZIP até às 20:00** | Revisão do Henrique | Revisão final do relatório |
+| Estrutura física: BD, filegroups, partição (limite 181 confirmado) | `sql/00_estrutura_fisica.sql` | Henrique | ✅ |
+| Tabelas do DW: dimensões, factos, PK, UK, FK | `sql/01_tabelas.sql` | Henrique | ✅ |
+| `DIM_TEMPO` (script do professor, 730 dias) | `sql/02a_dim_tempo.sql` | Henrique | ✅ |
+| Carga das dimensões (cursores) e dos factos — 51 046 e soma iguais à fonte | `sql/02b_carregamento.sql` | Henrique | ✅ |
+| Q1 — SQL e interpretação | `sql/04_q1.sql` | Henrique | ✅ |
+| Q3 — SQL e interpretação | `sql/04_q3.sql` | Henrique | ✅ |
+| Excel: modelo PowerPivot (5 tabelas + relações; celebração ativa) | `excel/TP2_PowerPivot.xlsx` | Henrique | ✅ |
+| Excel: tabelas dinâmicas Q1 e Q3 (iguais ao SQL) | `excel/TP2_PowerPivot.xlsx` | Henrique | ✅ |
+| Diagramas do relatório | `relatorio/imagens/01–03` | Henrique | ✅ |
+| Validações escritas: unicidade, FK órfãs, 51 046, **soma fonte = DW**, contratos por partição (29 049 / 21 997) | `sql/03b_validacoes_dw.sql` | David | ⏳ 21/dez |
+| Q2 — SQL e interpretação | `sql/04_q2.sql` | David | ⏳ 21/dez |
+| Q4 — SQL e interpretação (média com `CAST(intervalo_dias AS DECIMAL)`) | `sql/04_q4.sql` | David | ⏳ 21/dez |
+| Excel: tabelas dinâmicas Q2 e Q4 (comparar com o SQL do David) | `excel/TP2_PowerPivot.xlsx` | Henrique | ⏳ 21/dez |
+| Capturas do SSMS: filegroups, partição (181), contratos por partição, fonte vs DW, contagens das dimensões, Q1, Q3 → `relatorio/imagens/04…` | `relatorio/imagens/` | Henrique | ⏳ 22/dez |
+| Capturas do SSMS: validações do `03b`, Q2, Q4 | `relatorio/imagens/` | David | ⏳ 22/dez |
+| Relatório: modelo multidimensional e justificação · estrutura física e partição · Q1 · Q3 · comparação SQL vs PowerPivot | `relatorio/` | Henrique | ⏳ 22/dez |
+| Relatório: exploração da fonte (colunas reais, data de fecho, NUTS ND) · carregamento · validação · Q2 · Q4 | `relatorio/` | David | ⏳ 22/dez |
+| Revisão cruzada (cada um revê e consegue explicar a parte do outro) | — | Henrique ↔ David | ⏳ 23/dez |
+| Junção final: PDF + `.sql` único + Excel → ZIP `TP2_..._IM.zip` (**pronto até 23/dez às 20:00**) | `entrega/` | Henrique | ⏳ 23/dez |
 
 **Ficheiros (só o dono edita):**
 
 | Pessoa | Ficheiros |
 |---|---|
-| **Henrique** | `sql/00` · `sql/01` · `sql/02a` · `sql/02b` · `sql/04_q1` · `sql/04_q3` · `excel/*` · `entrega/*` · as suas secções de `relatorio/` |
-| **David** | `sql/03b_validacoes_dw.sql` · `sql/04_q2.sql` · `sql/04_q4.sql` · as suas secções de `relatorio/` |
-| **Eduardo** | `sql/03a_referencia_fonte.sql` · as suas secções de `relatorio/` |
+| **Henrique** | `sql/00` · `sql/01` · `sql/02a` · `sql/02b` · `sql/04_q1` · `sql/04_q3` · `excel/*` · `entrega/*` · `relatorio/relatorio.docx` |
+| **David** | `sql/03b_validacoes_dw.sql` · `sql/04_q2.sql` · `sql/04_q4.sql` · `relatorio/David.docx` (as suas secções) |
+| **Ambos** | `relatorio/imagens/` (cada um acrescenta as suas capturas, com números diferentes) |
 
 **Regras de trabalho:**
 1. **O Excel é só do Henrique.** Ninguém mais o edita (o Git não junta dois `.xlsx`).
-2. **Revisão cruzada:** Henrique revê o David, David revê o Henrique, Eduardo revê o relatório final. Quem revê tem de conseguir explicar a parte do outro.
-3. **Relatório em partes:** cada um escreve as suas secções em `relatorio/` (Markdown); o Henrique junta tudo no PDF final.
-4. **Ordem de execução:** `00` → `01` → `02a` → `02b` → `03b` → `04_q*`. O `03a` é independente (só lê a fonte).
+2. **Revisão cruzada:** Henrique revê o David e o David revê o Henrique. Quem revê tem de conseguir explicar a parte do outro.
+3. **Relatório em partes:** o relatório final é `relatorio/relatorio.docx` e **só o Henrique o edita** (o Git não junta dois `.docx`, tal como o Excel). O David escreve as suas secções num ficheiro à parte, `relatorio/David.docx` (ou `.md`), e o Henrique cola-as no relatório final. As imagens vão para `relatorio/imagens/`, numeradas (`01_…`, `02_…`).
+4. **Ordem de execução:** `00` → `01` → `02a` → `02b` → `03b` → `04_q*`.
 5. **O DW já está carregado e validado** no servidor: as consultas Q2/Q4 e as validações correm já sobre ele. **Não voltar a correr o `00` nem o `01`** (apagam tudo).
 
 **Regra de ouro:** só alteras os ficheiros da pessoa com quem estás a trabalhar.
@@ -112,11 +107,11 @@ Fonte: `CBD_cap_3` (SSD / DW e estrutura física em SQL Server) + SQL base das U
 | Parte | Permitido |
 |---|---|
 | Estrutura física | `CREATE DATABASE` · `ALTER DATABASE ... ADD FILEGROUP` · `ALTER DATABASE ... ADD FILE (...) TO FILEGROUP` · `CREATE TABLE ... ON FG_x` · `ALTER TABLE ... ADD CONSTRAINT ... PRIMARY KEY NONCLUSTERED (...) ON FG_G` · `FOREIGN KEY ... REFERENCES` · `CREATE PARTITION FUNCTION ... AS RANGE LEFT FOR VALUES (...)` · `CREATE PARTITION SCHEME ... TO (FG_H, FG_I)` · `CREATE TABLE ... ON esquema(coluna)` |
-| Modelo | Estrela: 1 tabela de factos + 4 dimensões desnormalizadas · dimensões com **SK (`INT`, PK) + id de origem** (como o professor mostrou na aula com a `DIM_TIPO_CONTRATO`) · chave de tempo do tipo `DATE` (como nos slides) · modelo exato na secção 6.1 |
+| Modelo | Estrela: 1 tabela de factos + 4 dimensões desnormalizadas · dimensões com **SK (`INT`, PK) + id de origem** (como o professor mostrou na aula com a `DIM_TIPO_CONTRATO`) · `DIM_TEMPO` do **script do professor** (SK `ID_TEMPO` INT + `DATA` única) · modelo exato na secção 6.1 |
 | Carregamento | **Cursor** (`DECLARE ... CURSOR FOR SELECT ...`, `OPEN`, `FETCH NEXT ... INTO`, `WHILE @@FETCH_STATUS = 0`, `CLOSE`, `DEALLOCATE`) com contador `@i` para gerar a SK — **o método mostrado pelo professor na aula** · `INSERT INTO ... SELECT ... FROM CBD_tp2_2627.TP2_Fonte.<tabela>` com `JOIN` · `DECLARE` / `SET` / `WHILE` para gerar a dimensão Tempo · `DATEPART`, `MONTH`, `YEAR`, `DATEADD`, `DATEDIFF`, `CASE` |
-| Validações | `COUNT(*)`, `COUNT(DISTINCT ...)`, `SUM`, `GROUP BY ... HAVING COUNT(*) > 1`, `LEFT JOIN ... WHERE ... IS NULL` (órfãos), contagem por partição com `WHERE` sobre as datas de celebração |
+| Validações | `COUNT(*)`, `COUNT(DISTINCT ...)`, `SUM`, `GROUP BY ... HAVING COUNT(*) > 1`, `LEFT JOIN ... WHERE ... IS NULL` (órfãos), contagem por partição com `CASE WHEN ID_TEMPO_CELEBRACAO <= 181 ...` |
 | Consultas | `SELECT` com `JOIN` às dimensões · `WHERE` · `GROUP BY` · `ORDER BY` · `TOP (10)` · `SUM`, `AVG`, `COUNT` · `CASE` · `LIKE '%Lisboa%'` · `CAST(... AS DECIMAL(...))` para médias com casas decimais |
-| PowerPivot | Importar as tabelas do DW · relações da estrela (factos → dimensões) · medidas simples: `SUM`, `AVERAGE`, `COUNTROWS`, `DISTINCTCOUNT` · colunas calculadas simples · tabelas dinâmicas com filtros e ordenação |
+| PowerPivot | Importar as 5 tabelas do DW · relações da estrela (a do `ID_TEMPO_CELEBRACAO` **ativa**, a do `ID_TEMPO_FECHO` inativa) · **agregações da própria tabela dinâmica** (Definições do Campo de Valor: Soma, Média, Contagem) — o PowerPivot não vem nos PDFs da UC, por isso **não usar DAX** · exclusões da Q3 com **filtros** (`codigo_nuts` sem `ND`; `nuts` sem "Área Metropolitana de Lisboa" e "Grande Lisboa") · uma folha por questão (`Q1`…`Q4`) |
 
 ### 4.2 O que evitar (não foi dado ou contraria o enunciado)
 
@@ -127,8 +122,8 @@ Fonte: `CBD_cap_3` (SSD / DW e estrutura física em SQL Server) + SQL base das U
 - **Medidas que não somam guardadas na tabela de factos** (médias, contagens agregadas): são **indicadores calculados** nas consultas / no PowerPivot.
 - **Índices columnstore, compressão, vistas materializadas / indexadas, `MERGE`, SQL dinâmico, triggers e procedimentos no DW** (os **cursores são permitidos**: foram dados na aula): não fazem parte da matéria de DW e não são precisos.
 - **Funções de janela** (`RANK() OVER`, `ROW_NUMBER() OVER`) e **CTE** (`WITH ...`): não foram dadas; `TOP (10) ... ORDER BY` chega para a Q2.
-- **`$PARTITION` / vistas de sistema (`sys.partitions`)** para contar por partição: não estão nos slides. Contar com `WHERE` sobre as datas. Se o grupo quiser usar `sys.partitions` como prova extra, fica **além** da contagem simples e explicado em comentário.
-- **DAX avançado** (`CALCULATE` com filtros complexos, inteligência temporal): resolver com relações + medidas simples + filtros da tabela dinâmica.
+- **`$PARTITION` / vistas de sistema (`sys.partitions`)** para contar por partição: não estão nos slides. Contar com `CASE WHEN ID_TEMPO_CELEBRACAO <= 181 ...` (já feito: 29 049 / 21 997). Se o grupo quiser usar `sys.partitions` como prova extra, fica **além** da contagem simples e explicado em comentário.
+- **DAX** (medidas e colunas calculadas): não foi dado; resolver com as agregações e os filtros da tabela dinâmica.
 
 > Em caso de dúvida sobre se algo foi dado: **não usar** e perguntar ao grupo. Se faltarem materiais das aulas práticas de SQL Server / PowerPivot, pedir ao Henrique para os pôr em `enunciado/`.
 
@@ -147,8 +142,8 @@ Fonte: `CBD_cap_3` (SSD / DW e estrutura física em SQL Server) + SQL base das U
 
 - `Contrato_Entidade.papel` ∈ {`ADJUDICANTE`, `ADJUDICATARIO`} (sem acento). Para o DW interessa **só o adjudicante** (um por contrato, segundo o enunciado). Sem este filtro, os contratos duplicam.
 - O valor contratado é `Contrato.preco_contratual`. A soma de `Contrato_CPV.valor` **não** coincide com ele.
-- `Entidade.codigo_pais` e `codigo_nuts` aceitam NULL. Na Q3, excluir NUTS NULL, código `ND` e designação com «Lisboa» em qualquer posição.
-- Q2: agrupar por `id_entidade`, **não** pela designação (há entidades com o mesmo nome).
+- `Entidade.codigo_pais` e `codigo_nuts` aceitam NULL. Na Q3, excluir NUTS NULL, código `ND` e designação com «Lisboa» em qualquer posição. Nos adjudicantes não há `codigo_nuts` NULL (os sem localização estão como `ND`); as NUTS com «Lisboa» são "Área Metropolitana de Lisboa" e "Grande Lisboa". Resultado: 36 138 contratos considerados.
+- Q2: agrupar por `id_entidade_SK` (no DW), **não** só pela designação (há entidades com o mesmo nome). Mostrar também o `identificador_fiscal` para as distinguir.
 - **Data de fecho:** não aparece no dicionário de dados, mas existe: `Contrato.data_fecho_contrato` (DATE). Os ids da fonte são `DECIMAL(38,0)`.
 - **Nunca inventar colunas.** Em caso de dúvida, pedir ao aluno para correr:
   ```sql
@@ -209,9 +204,15 @@ GROUP BY t.MES, t.NOME_MES
 ORDER BY t.MES;
 ```
 
+### 6.2 Resultados já obtidos (SQL = Excel)
+
+- **Q1:** total 1 878 626 549,25 € (1.º sem. 1 060 672 270,03 € = 56,5%; 2.º sem. 817 954 279,22 €). Concurso público 675,4 M€ (36%), ajuste direto regime geral 460,8 M€, consulta prévia 297,6 M€ (top 3 = 76%). 12 dos 18 tipos têm contratos; zeros = ausência de contratos no semestre.
+- **Q3:** 36 138 contratos (14 908 excluídos). Bens móveis 18 028 · 35 135,74 € · 290,96 dias; serviços 15 315 · 23 711,06 € · 149,16 dias; empreitadas 2 198 · 114 600,58 € · 87,06 dias; concessões e "Outros" com 20 contratos (médias pouco representativas). Média geral 35 070,54 € / 215,72 dias.
+- **Partições:** FG_H 29 049 contratos (1 060 672 270,03 €) · FG_I 21 997 (817 954 279,22 €) — iguais aos semestres da Q1.
+
 ## 7. Convenções de código (T-SQL)
 
-**Cabeçalho obrigatório em cada ficheiro:**
+**Cabeçalho (opcional — decisão do grupo a 20/dez):**
 ```sql
 -- =============================================================
 -- TP2 CBD · <parte>
@@ -223,6 +224,7 @@ USE CBD_IM_20221057_2627;
 GO
 ```
 
+- **Obrigatório em todos os ficheiros:** `USE CBD_IM_20221057_2627;` + `GO` na 1.ª linha (exceto o `00`, que começa em `USE master`).
 - Palavras-chave em maiúsculas; tabelas do DW em maiúsculas com prefixo `DIM_` / `FACT_` (como na aula).
 - Separar lotes com `GO`.
 - Scripts repetíveis: `DROP ... IF EXISTS` antes de cada `CREATE` (ordem inversa das dependências: factos → esquema → função → dimensões).
@@ -248,7 +250,7 @@ GO
 - O Claude **não cria, não edita e não apaga** ficheiros do trabalho (`sql/`, `relatorio/`, `excel/`, `entrega/`, `enunciado/`), nem corre código no servidor.
 - O Claude **dá o código ou o texto na conversa**, explica-o, e diz **em que ficheiro e em que sítio** o aluno o deve colar.
 - É o **aluno que copia, altera, corre e faz commit**.
-- **Exceção:** `CLAUDE.md` e `README.md` podem ser alterados pelo Claude, **só a pedido do Henrique** (que os mantém).
+- **Exceção:** `CLAUDE.md` e `README.md` podem ser alterados pelo Claude, **só a pedido do Henrique** (que os mantém). As imagens dos diagramas em `relatorio/imagens/01–03` também foram geradas pelo Claude a pedido do Henrique.
 - Mesmo que o aluno peça "altera tu o ficheiro", o Claude lembra esta regra e dá o código para ele colar.
 
 ### Forma de ajudar
