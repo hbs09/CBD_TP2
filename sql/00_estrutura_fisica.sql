@@ -64,3 +64,8 @@ CREATE PARTITION SCHEME PS_SEMESTRE_CELEBRACAO
 AS PARTITION PF_SEMESTRE_CELEBRACAO
 TO (FG_H, FG_I);
 GO
+
+USE CBD_IM_20221057_2627;
+SELECT fg.name AS filegroup, f.name AS ficheiro, f.physical_name, f.size * 8 / 1024 AS tamanho_MB
+FROM sys.filegroups fg
+JOIN sys.database_files f ON f.data_space_id = fg.data_space_id;
