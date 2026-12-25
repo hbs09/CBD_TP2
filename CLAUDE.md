@@ -1,6 +1,7 @@
 # CLAUDE.md — TP2 CBD (Data Warehouse · Contratos públicos 2025)
 
-> **No início de cada sessão:** lê este ficheiro. Se não souberes com quem estás a trabalhar (Henrique ou David — o Eduardo não está disponível até à entrega), pergunta.
+> **No início de cada sessão:** lê este ficheiro. Se não souberes com quem estás a trabalhar (Henrique, David ou Eduardo), pergunta.
+> **Estado a 25/dez:** o trabalho está **concluído**. A pasta de entrega `TP2_HenriqueMatos20221057_DavidGeraldes20250573_EduardoPaulino20231244_IM/` tem o PDF, o `.sql` único e o Excel. Falta só o ZIP e a submissão no Moodle.
 > Responder sempre em **português de Portugal**; comentários no código também em português.
 
 ---
@@ -10,42 +11,36 @@
 - **UC:** Complementos de Bases de Dados (EST · Universidade Politécnica de Castelo Branco) — docente Filipe Fidalgo
 - **Trabalho:** TP2 — Sistema de Suporte à Decisão (data warehouse em SQL Server) sobre contratos públicos portugueses celebrados em 2025
 - **Enunciado:** `enunciado/TP2_CBD_FREQ.pdf` · **Dicionário de dados:** `enunciado/Dicionario_Dados_Contratos.pdf` · **Teoria:** `CBD_cap_3.pdf` (SSD / DW)
-- **Entrega:** ZIP no Moodle até **23/dez às 23:59** (adiada de 20/dez) · ZIP pronto até **23/dez às 20:00**
+- **Entrega:** ZIP no Moodle até **28/dez** (adiada de 20/dez e depois de 23/dez)
 - **Ferramentas:** SQL Server + SSMS (servidor `bds0.est.ipcb.pt`) · Excel + PowerPivot · GitHub Desktop
 
 ## 2. Equipa e responsabilidades
 
-Divisão revista a 20/dez, 21:40. **A entrega é a 23/dez às 23:59.** O **Eduardo não está disponível** até à entrega: as tarefas dele passaram para o Henrique e o David. O `03a` (referência na fonte) foi **retirado**: a comparação fonte vs DW (contagem e soma) fica no `03b`, que é o que o enunciado pede.
+Divisão revista a 20/dez, 21:40. O **Eduardo esteve indisponível** até à entrega: as tarefas dele passaram para o Henrique e o David. O `03a` (referência na fonte) foi **retirado**: a comparação fonte vs DW (contagem e soma) ficou no `03b`, que é o que o enunciado pede.
 
-**Estado a 20/dez, 21:40**
+**Estado a 25/dez: tudo concluído ✅**
 
 | Tarefa | Ficheiro | Quem | Estado |
 |---|---|---|---|
-| Estrutura física: BD, filegroups, partição (limite 181 confirmado) | `sql/00_estrutura_fisica.sql` | Henrique | ✅ |
+| Estrutura física: BD, filegroups, partição (limite 181) | `sql/00_estrutura_fisica.sql` | Henrique | ✅ |
 | Tabelas do DW: dimensões, factos, PK, UK, FK | `sql/01_tabelas.sql` | Henrique | ✅ |
 | `DIM_TEMPO` (script do professor, 730 dias) | `sql/02a_dim_tempo.sql` | Henrique | ✅ |
-| Carga das dimensões (cursores) e dos factos — 51 046 e soma iguais à fonte | `sql/02b_carregamento.sql` | Henrique | ✅ |
-| Q1 — SQL e interpretação | `sql/04_q1.sql` | Henrique | ✅ |
-| Q3 — SQL e interpretação | `sql/04_q3.sql` | Henrique | ✅ |
-| Excel: modelo PowerPivot (5 tabelas + relações; celebração ativa) | `excel/TP2_PowerPivot.xlsx` | Henrique | ✅ |
-| Excel: tabelas dinâmicas Q1 e Q3 (iguais ao SQL) | `excel/TP2_PowerPivot.xlsx` | Henrique | ✅ |
-| Diagramas do relatório | `relatorio/imagens/01–03` | Henrique | ✅ |
-| Validações escritas: unicidade, FK órfãs, 51 046, **soma fonte = DW**, contratos por partição (29 049 / 21 997) | `sql/03b_validacoes_dw.sql` | David | ⏳ 21/dez |
-| Q2 — SQL e interpretação | `sql/04_q2.sql` | David | ⏳ 21/dez |
-| Q4 — SQL e interpretação (média com `CAST(intervalo_dias AS DECIMAL)`) | `sql/04_q4.sql` | David | ⏳ 21/dez |
-| Excel: tabelas dinâmicas Q2 e Q4 (comparar com o SQL do David) | `excel/TP2_PowerPivot.xlsx` | Henrique | ⏳ 21/dez |
-| Capturas do SSMS: filegroups, partição (181), contratos por partição, fonte vs DW, contagens das dimensões, Q1, Q3 → `relatorio/imagens/04…` | `relatorio/imagens/` | Henrique | ⏳ 22/dez |
-| Capturas do SSMS: validações do `03b`, Q2, Q4 | `relatorio/imagens/` | David | ⏳ 22/dez |
-| Relatório: modelo multidimensional e justificação · estrutura física e partição · Q1 · Q3 · comparação SQL vs PowerPivot | `relatorio/` | Henrique | ⏳ 22/dez |
-| Relatório: exploração da fonte (colunas reais, data de fecho, NUTS ND) · carregamento · validação · Q2 · Q4 | `relatorio/` | David | ⏳ 22/dez |
-| Revisão cruzada (cada um revê e consegue explicar a parte do outro) | — | Henrique ↔ David | ⏳ 23/dez |
-| Junção final: PDF + `.sql` único + Excel → ZIP `TP2_..._IM.zip` (**pronto até 23/dez às 20:00**) | `entrega/` | Henrique | ⏳ 23/dez |
+| Carga das dimensões (cursores) e dos factos | `sql/02b_carregamento.sql` | Henrique | ✅ |
+| Validações: contagem e soma fonte = DW, unicidade, FK, partições | `sql/03b_validacoes_dw.sql` | David | ✅ |
+| Q1 e Q3 em SQL | `sql/04_q1.sql`, `sql/04_q3.sql` | Henrique | ✅ |
+| Q2 e Q4 em SQL | `sql/04_q2.sql`, `sql/04_q4.sql` | David | ✅ |
+| Excel: modelo PowerPivot e tabelas dinâmicas Q1–Q4 (iguais ao SQL) | `excel/TP2_PowerPivot.xlsx` | Henrique | ✅ |
+| Diagramas e capturas (01–21) | `relatorio/imagens/` | Henrique e David | ✅ |
+| Secções do David: carregamento, validação, Q2, Q4 | `relatorio/David.docx` | David | ✅ |
+| Relatório final (15 páginas) | `relatorio/relatorio.docx` → PDF | Henrique | ✅ |
+| `.sql` único, com cabeçalho do grupo e cabeçalhos por secção | pasta de entrega, `TP2.sql` | Henrique | ✅ |
+| ZIP da pasta de entrega e submissão no Moodle (até 28/dez) | `TP2_..._IM.zip` | Henrique | ⏳ |
 
 **Ficheiros (só o dono edita):**
 
 | Pessoa | Ficheiros |
 |---|---|
-| **Henrique** | `sql/00` · `sql/01` · `sql/02a` · `sql/02b` · `sql/04_q1` · `sql/04_q3` · `excel/*` · `entrega/*` · `relatorio/relatorio.docx` |
+| **Henrique** | `sql/00` · `sql/01` · `sql/02a` · `sql/02b` · `sql/04_q1` · `sql/04_q3` · `excel/*` · pasta de entrega · `relatorio/relatorio.docx` |
 | **David** | `sql/03b_validacoes_dw.sql` · `sql/04_q2.sql` · `sql/04_q4.sql` · `relatorio/David.docx` (as suas secções) |
 | **Ambos** | `relatorio/imagens/` (cada um acrescenta as suas capturas, com números diferentes) |
 
@@ -54,7 +49,7 @@ Divisão revista a 20/dez, 21:40. **A entrega é a 23/dez às 23:59.** O **Eduar
 2. **Revisão cruzada:** Henrique revê o David e o David revê o Henrique. Quem revê tem de conseguir explicar a parte do outro.
 3. **Relatório em partes:** o relatório final é `relatorio/relatorio.docx` e **só o Henrique o edita** (o Git não junta dois `.docx`, tal como o Excel). O David escreve as suas secções num ficheiro à parte, `relatorio/David.docx` (ou `.md`), e o Henrique cola-as no relatório final. As imagens vão para `relatorio/imagens/`, numeradas (`01_…`, `02_…`).
 4. **Ordem de execução:** `00` → `01` → `02a` → `02b` → `03b` → `04_q*`.
-5. **O DW já está carregado e validado** no servidor: as consultas Q2/Q4 e as validações correm já sobre ele. **Não voltar a correr o `00` nem o `01`** (apagam tudo).
+5. **O DW já está carregado e validado** no servidor. **Não voltar a correr o `00`, o `01` nem o `.sql` único da entrega** (apagam ou recriam tudo).
 
 **Regra de ouro:** só alteras os ficheiros da pessoa com quem estás a trabalhar.
 Se for preciso mudar algo no ficheiro de outra pessoa (ex. uma coluna numa tabela), **não o edites** — escreve a alteração proposta e uma mensagem curta para a pessoa enviar ao dono do ficheiro.
@@ -74,7 +69,7 @@ Se for preciso mudar algo no ficheiro de outra pessoa (ex. uma coluna numa tabel
 9. A fonte (`CBD_tp2_2627.TP2_Fonte.<tabela>`) é **só de leitura** — preservar a fonte comum.
 10. BD do grupo: **`CBD_IM_20221057_2627`** (curso **IM** — Multimédia).
 
-**Entrega:** `TP2_NomeNumAluno1_NomeNumAluno2_NomeNumAluno3_IM.zip` com:
+**Entrega:** `TP2_HenriqueMatos20221057_DavidGeraldes20250573_EduardoPaulino20231244_IM.zip` com:
 - **PDF** — modelo multidimensional e justificação, descrição do carregamento e da validação, interpretação das 4 respostas;
 - **`.sql`** — criação da base, filegroups e tabelas, carregamento, validações e consultas;
 - **Excel** — modelo PowerPivot, tabelas dinâmicas das 4 questões, medidas/colunas calculadas.
@@ -208,6 +203,8 @@ ORDER BY t.MES;
 
 - **Q1:** total 1 878 626 549,25 € (1.º sem. 1 060 672 270,03 € = 56,5%; 2.º sem. 817 954 279,22 €). Concurso público 675,4 M€ (36%), ajuste direto regime geral 460,8 M€, consulta prévia 297,6 M€ (top 3 = 76%). 12 dos 18 tipos têm contratos; zeros = ausência de contratos no semestre.
 - **Q3:** 36 138 contratos (14 908 excluídos). Bens móveis 18 028 · 35 135,74 € · 290,96 dias; serviços 15 315 · 23 711,06 € · 149,16 dias; empreitadas 2 198 · 114 600,58 € · 87,06 dias; concessões e "Outros" com 20 contratos (médias pouco representativas). Média geral 35 070,54 € / 215,72 dias.
+- **Q2:** top 10 = 10 161 contratos (≈20%) e 471 449 709,21 € (≈25%). 1.º SESARAM (1 897 contratos, 102 167 410,21 €); 2.º EDA Açores com só 9 contratos (≈7,2 M€ cada); 10.º ULS Alto Alentejo com 4 019 contratos (≈7 500 € cada).
+- **Q4:** média geral 152,53 dias; desce de 245,56 (janeiro) para 79,89 (dezembro), porque os contratos recentes tiveram menos tempo para fechar (último fecho a 27/11/2026). Mínimo de contratos em **novembro** (3 129), não em agosto (3 146).
 - **Partições:** FG_H 29 049 contratos (1 060 672 270,03 €) · FG_I 21 997 (817 954 279,22 €) — iguais aos semestres da Q1.
 
 ## 7. Convenções de código (T-SQL)
@@ -250,7 +247,7 @@ GO
 - O Claude **não cria, não edita e não apaga** ficheiros do trabalho (`sql/`, `relatorio/`, `excel/`, `entrega/`, `enunciado/`), nem corre código no servidor.
 - O Claude **dá o código ou o texto na conversa**, explica-o, e diz **em que ficheiro e em que sítio** o aluno o deve colar.
 - É o **aluno que copia, altera, corre e faz commit**.
-- **Exceção:** `CLAUDE.md` e `README.md` podem ser alterados pelo Claude, **só a pedido do Henrique** (que os mantém). As imagens dos diagramas em `relatorio/imagens/01–03` também foram geradas pelo Claude a pedido do Henrique.
+- **Exceção:** `CLAUDE.md` e `README.md` podem ser alterados pelo Claude, **só a pedido do Henrique** (que os mantém). As imagens dos diagramas em `relatorio/imagens/01–03` e `21` também foram geradas pelo Claude a pedido do Henrique.
 - Mesmo que o aluno peça "altera tu o ficheiro", o Claude lembra esta regra e dá o código para ele colar.
 
 ### Forma de ajudar
